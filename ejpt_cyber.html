@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="eJPT">
+<title>eJPT</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg:       #020408;
+  --bg2:      #060c14;
+  --bg3:      #0a1220;
+  --panel:    #07101c;
+  --g:        #00ff88;
+  --g2:       #00cc6a;
+  --g-dim:    rgba(0,255,136,0.08);
+  --g-mid:    rgba(0,255,136,0.25);
+  --g-glow:   rgba(0,255,136,0.5);
+  --c:        #00e5ff;
+  --c-dim:    rgba(0,229,255,0.08);
+  --r:        #ff3c5a;
+  --r-dim:    rgba(255,60,90,0.1);
+  --y:        #ffcc00;
+  --y-dim:    rgba(255,204,0,0.1);
+  --p:        #b060ff;
+  --p-dim:    rgba(176,96,255,0.1);
+  --border:   rgba(0,255,136,0.12);
+  --border2:  rgba(0,229,255,0.12);
+  --text:     #c8e8d0;
+  --text2:    #4a7a5e;
+  --text3:    #1e3a2a;
+  --mono:     'JetBrains Mono', monospace;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html { background: var(--bg); }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.5;
+  min-height: 100dvh;
+  padding-bottom: calc(60px + var(--safe-bot));
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* GRID BACKGROUND */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,136,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,136,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-color: #020408;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.header, .main, #main { position: relative; z-index: 1; }
+
+/* ─── HEADER ─── */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(2,4,8,0.95);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+  padding: calc(var(--safe-top) + 14px) 18px 14px;
+}
+
+.header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  gap: 12px;
+}
+
+.logo-block { display: flex; flex-direction: column; gap: 4px; }
+
+.logo-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo-bracket { color: var(--text2); font-size: 16px; font-weight: 300; }
+
+.logo-text {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--g);
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 20px var(--g-glow);
+}
+
+.logo-version {
+  font-size: 10px;
+  color: var(--c);
+  letter-spacing: 0.15em;
+  opacity: 0.7;
+}
+
+.header-meta {
+  font-size: 9px;
+  color: var(--text2);
+  letter-spacing: 0.05em;
+  line-height: 1.8;
+}
+
+.header-meta span { color: var(--g); }
+
+.reset-btn {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--r);
+  background: var(--r-dim);
+  border: 1px solid rgba(255,60,90,0.25);
+  border-radius: 4px;
+  padding: 6px 12px;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+  -webkit-appearance: none;
+}
+
+/* PROGRESS */
+.progress-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.progress-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: var(--text2);
+  letter-spacing: 0.05em;
+}
+
+.progress-labels .val { color: var(--g); font-weight: 600; }
+
+.progress-track {
+  height: 4px;
+  background: var(--bg3);
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--g), var(--c));
+  border-radius: 2px;
+  transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  box-shadow: 0 0 8px var(--g-glow);
+}
+
+/* ─── MAIN ─── */
+.main { padding: 14px 14px 0; }
+
+.section-divider {
+  font-size: 9px;
+  color: var(--text3);
+  letter-spacing: 0.12em;
+  padding: 12px 4px 6px;
+  text-transform: uppercase;
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+}
+
+/* ─── WEEK CARD ─── */
+.week-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  background: var(--panel);
+  transition: opacity 0.4s, border-color 0.3s;
+}
+
+.week-card.completed {
+  opacity: 0.35;
+  border-color: var(--border);
+}
+
+.week-card.open {
+  border-color: var(--g-mid);
+  box-shadow: 0 0 20px rgba(0,255,136,0.05);
+}
+
+.week-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  cursor: pointer;
+  user-select: none;
+  gap: 10px;
+}
+
+.week-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+
+.week-badge {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 3px;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+.b-s2 { background: var(--c-dim); color: var(--c); border: 1px solid rgba(0,229,255,0.2); }
+.b-s3 { background: var(--p-dim); color: var(--p); border: 1px solid rgba(176,96,255,0.2); }
+.b-s4 { background: var(--r-dim); color: var(--r); border: 1px solid rgba(255,60,90,0.2); }
+.b-s5 { background: var(--y-dim); color: var(--y); border: 1px solid rgba(255,204,0,0.2); }
+.b-s6 { background: var(--g-dim); color: var(--g); border: 1px solid var(--border); }
+.b-rev { background: var(--g-dim); color: var(--g); border: 1px solid var(--border); }
+
+.week-title {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.week-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.week-count {
+  font-size: 9px;
+  color: var(--text2);
+}
+
+.chevron {
+  font-size: 10px;
+  color: var(--text2);
+  transition: transform 0.2s ease;
+  line-height: 1;
+}
+.week-card.open .chevron { transform: rotate(180deg); color: var(--g); }
+
+/* WEEK PROGRESS BAR */
+.week-bar {
+  height: 1px;
+  background: var(--bg3);
+  margin: 0 14px;
+}
+.week-bar-fill {
+  height: 1px;
+  background: linear-gradient(90deg, var(--g), var(--c));
+  transition: width 0.4s ease;
+  box-shadow: 0 0 6px var(--g-glow);
+}
+
+/* DAYS */
+.week-days { display: none; padding: 6px 0 4px; }
+.week-card.open .week-days { display: block; }
+
+/* ─── DAY ITEM ─── */
+.day-item {
+  margin: 3px 10px;
+  border-radius: 6px;
+  background: var(--bg2);
+  border: 1px solid rgba(0,255,136,0.06);
+  overflow: hidden;
+}
+
+.day-item.day-done {
+  border-color: rgba(0,255,136,0.15);
+  background: rgba(0,255,136,0.03);
+}
+
+.day-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* THE CHECK */
+.day-check {
+  width: 20px; height: 20px;
+  border-radius: 4px;
+  border: 1px solid var(--text2);
+  background: transparent;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+  cursor: pointer;
+  font-size: 11px;
+  color: transparent;
+}
+.day-check.checked {
+  background: var(--g);
+  border-color: var(--g);
+  color: var(--bg);
+  font-weight: 700;
+  box-shadow: 0 0 10px var(--g-glow);
+}
+.day-check.checked::after { content: '✓'; }
+
+.day-info { flex: 1; min-width: 0; }
+
+.day-label {
+  font-size: 9px;
+  color: var(--text2);
+  letter-spacing: 0.05em;
+  margin-bottom: 2px;
+}
+
+.day-label::before { content: '> '; color: var(--g); opacity: 0.5; }
+
+.day-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.day-item.day-done .day-title { color: var(--g); }
+
+.day-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+
+.day-hours { font-size: 9px; color: var(--text2); }
+
+.we-tag {
+  font-size: 9px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--y-dim);
+  color: var(--y);
+  border: 1px solid rgba(255,204,0,0.15);
+  letter-spacing: 0.05em;
+}
+
+/* ─── TASKS ─── */
+.day-tasks {
+  display: none;
+  border-top: 1px solid rgba(0,255,136,0.06);
+  padding: 6px 12px 10px 42px;
+}
+.day-item.open .day-tasks { display: block; }
+
+.task-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(0,255,136,0.04);
+  cursor: pointer;
+  user-select: none;
+}
+.task-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+.task-cb {
+  width: 14px; height: 14px;
+  border-radius: 3px;
+  border: 1px solid var(--text3);
+  background: transparent;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+  font-size: 9px;
+  color: transparent;
+}
+.task-cb.checked {
+  background: var(--g-dim);
+  border-color: var(--g);
+  color: var(--g);
+  font-weight: 700;
+}
+.task-cb.checked::after { content: '✓'; }
+
+.task-body { flex: 1; min-width: 0; }
+
+.task-tag {
+  font-size: 8px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 2px;
+  display: inline-block;
+  margin-bottom: 2px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tag-vid { background: var(--c-dim); color: var(--c); }
+.tag-lab { background: var(--r-dim); color: var(--r); }
+.tag-ctf { background: var(--p-dim); color: var(--p); }
+.tag-rev { background: var(--g-dim); color: var(--g); }
+
+.task-text {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.4;
+  display: block;
+  font-weight: 300;
+}
+
+.task-cb.checked ~ .task-body .task-text {
+  color: var(--text3);
+  text-decoration: line-through;
+}
+
+/* COMPLETED FOOTER */
+.done-section { margin-top: 6px; }
+
+.done-label {
+  font-size: 9px;
+  color: var(--text3);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 10px 4px 6px;
+  border-top: 1px solid var(--text3);
+  margin-top: 4px;
+}
+
+/* CURSOR BLINK on active week */
+.week-card.open .week-title::after {
+  content: '_';
+  animation: blink 1s step-end infinite;
+  color: var(--g);
+  margin-left: 2px;
+}
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo-block">
+      <div class="logo-line">
+        <span class="logo-bracket">[</span>
+        <span class="logo-text">eJPT</span>
+        <span class="logo-bracket">]</span>
+        <span class="logo-version">v2</span>
+      </div>
+      <div class="header-meta">
+        <span>TARGET</span> · 22 Mai 2026<br>
+        <span id="days-left">47</span> jours restants · <span id="glabel2">0%</span> complété
+      </div>
+    </div>
+    <button class="reset-btn" onclick="resetAll()">RESET</button>
+  </div>
+  <div class="progress-block">
+    <div class="progress-labels">
+      <span>PROGRESSION GLOBALE</span>
+      <span class="val" id="glabel">0 / 0</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="gfill" style="width:0%"></div>
+    </div>
+  </div>
+</div>
+
+<div class="main" id="main"></div>
+
+<script>
+const DATA = [
+  { id:'w1', badge:'SEC 2', badgeClass:'b-s2', title:'Sem 1 — Enum + Vuln Assessment', dates:'6–12 Avr',
+    days:[
+      { id:'d1', label:'LUN 06 AVR', title:'Footprinting (2 labs) + Enum intro', hours:'2h', we:false, tasks:[
+        {id:'t1a',type:'lab',text:'Windows Recon: SMB Nmap Scripts'},
+        {id:'t1b',type:'lab',text:'Windows Recon: Zenmap'},
+        {id:'t1c',type:'vid',text:'Course Introduction + Introduction To Enumeration'},
+        {id:'t1d',type:'vid',text:'Port Scanning & Enumeration with Nmap + quiz'},
+      ]},
+      { id:'d2', label:'MAR 07 AVR', title:'Enumeration — NSE MSF + FTP', hours:'2h', we:false, tasks:[
+        {id:'t2a',type:'vid',text:'Importing Nmap Results into MSF + quiz'},
+        {id:'t2b',type:'lab',text:'Importing Nmap Scan Results Into MSF'},
+        {id:'t2c',type:'vid',text:'Port Scanning with Auxiliary Modules + quiz'},
+        {id:'t2d',type:'vid',text:'FTP Enumeration + quiz'},
+        {id:'t2e',type:'lab',text:'FTP Enumeration'},
+      ]},
+      { id:'d3', label:'MER 08 AVR', title:'Enumeration — SMB + Web Server', hours:'2h', we:false, tasks:[
+        {id:'t3a',type:'vid',text:'SMB Enumeration + quiz'},
+        {id:'t3b',type:'lab',text:'Samba Recon: Basics'},
+        {id:'t3c',type:'vid',text:'Web Server Enumeration + quiz'},
+        {id:'t3d',type:'lab',text:'Apache Enumeration'},
+      ]},
+      { id:'d4', label:'JEU 09 AVR', title:'Enumeration — MySQL + SSH + SMTP', hours:'2h', we:false, tasks:[
+        {id:'t4a',type:'vid',text:'MySQL Enumeration + quiz'},
+        {id:'t4b',type:'lab',text:'MySQL Enumeration'},
+        {id:'t4c',type:'vid',text:'SSH Enumeration + quiz'},
+        {id:'t4d',type:'lab',text:'SSH Login'},
+        {id:'t4e',type:'vid',text:'SMTP Enumeration + quiz'},
+        {id:'t4f',type:'lab',text:'Postfix Recon: Basics'},
+      ]},
+      { id:'d5', label:'VEN 10 AVR', title:'Enumeration CTF + T1046', hours:'3h', we:false, tasks:[
+        {id:'t5a',type:'lab',text:'T1046: Network Service Scanning'},
+        {id:'t5b',type:'ctf',text:'Assessment Methodologies: Enumeration CTF 1'},
+        {id:'t5c',type:'vid',text:'Course Conclusion — Enumeration'},
+      ]},
+      { id:'d6', label:'SAM 11 AVR', title:'Vuln Assessment — Windows + MSF', hours:'5h', we:true, tasks:[
+        {id:'t6a',type:'vid',text:'Course Introduction — Vuln Assessment'},
+        {id:'t6b',type:'vid',text:'Overview of Windows Vulnerabilities + quiz'},
+        {id:'t6c',type:'vid',text:'Frequently Exploited Windows Services + quiz'},
+        {id:'t6d',type:'vid',text:'Vulnerability Scanning with MSF + quiz'},
+        {id:'t6e',type:'vid',text:'WebDAV Vulnerabilities + quiz'},
+        {id:'t6f',type:'lab',text:'Windows: IIS Server DAVTest'},
+        {id:'t6g',type:'vid',text:'Vulnerability Analysis: EternalBlue + quiz'},
+        {id:'t6h',type:'vid',text:'Vulnerability Analysis: BlueKeep + quiz'},
+      ]},
+      { id:'d7', label:'DIM 12 AVR', title:'Vuln Assessment — Linux + Nessus', hours:'4h', we:true, tasks:[
+        {id:'t7a',type:'vid',text:'Pass-the-Hash Attacks + quiz'},
+        {id:'t7b',type:'vid',text:'Frequently Exploited Linux Services + quiz'},
+        {id:'t7c',type:'vid',text:'Vulnerability Analysis: Shellshock + quiz'},
+        {id:'t7d',type:'lab',text:'Shellshock'},
+        {id:'t7e',type:'vid',text:'Vulnerability Scanning with Nessus + quiz'},
+        {id:'t7f',type:'vid',text:'Web App Vulnerability Scanning with WMAP + quiz'},
+        {id:'t7g',type:'lab',text:'Web App Vulnerability Scanning With WMAP'},
+      ]},
+    ]
+  },
+  { id:'w2', badge:'SEC 2→4', badgeClass:'b-s2', title:'Sem 2 — Fin S2 + Auditing + Host Attacks', dates:'13–19 Avr',
+    days:[
+      { id:'d8', label:'LUN 13 AVR', title:'Vuln Assessment CTF + fin section', hours:'2h', we:false, tasks:[
+        {id:'t8a',type:'ctf',text:'Vulnerability Assessment CTF 1'},
+        {id:'t8b',type:'rev',text:'Revoir Nessus + EternalBlue + BlueKeep'},
+        {id:'t8c',type:'vid',text:'Course Conclusion — Vulnerability Assessment'},
+      ]},
+      { id:'d9', label:'MAR 14 AVR', title:"Sec 3 Auditing — Intro + Types d'audits", hours:'2h', we:false, tasks:[
+        {id:'t9a',type:'vid',text:'Course Introduction — Auditing Fundamentals'},
+        {id:'t9b',type:'vid',text:'Overview of Security Auditing + quiz'},
+        {id:'t9c',type:'vid',text:'Essential Terminology + quiz'},
+        {id:'t9d',type:'vid',text:'Security Auditing Process/Lifecycle + quiz'},
+        {id:'t9e',type:'vid',text:'Types of Security Audits + quiz'},
+      ]},
+      { id:'d10', label:'MER 15 AVR', title:'Sec 3 Auditing — GRC + Lynis', hours:'2h', we:false, tasks:[
+        {id:'t10a',type:'vid',text:'Security Auditing & Penetration Testing + quiz'},
+        {id:'t10b',type:'vid',text:'Governance, Risk & Compliance + quiz'},
+        {id:'t10c',type:'vid',text:'Common Standards, Frameworks & Guidelines + quiz'},
+        {id:'t10d',type:'vid',text:'Phase 1 - Develop a Security Policy + quiz'},
+        {id:'t10e',type:'vid',text:'Phase 2 - Security Auditing with Lynis'},
+        {id:'t10f',type:'vid',text:'Phase 3 - Conduct Penetration Test + Conclusion'},
+      ]},
+      { id:'d11', label:'JEU 16 AVR', title:'Sec 4 Host Attacks — Windows + WebDAV', hours:'2h', we:false, tasks:[
+        {id:'t11a',type:'vid',text:'Course Introduction — System/Host Based Attacks'},
+        {id:'t11b',type:'vid',text:'Introduction To System/Host Based Attacks + quiz'},
+        {id:'t11c',type:'vid',text:'Overview Of Windows Vulnerabilities + quiz'},
+        {id:'t11d',type:'vid',text:'Frequently Exploited Windows Services + quiz'},
+        {id:'t11e',type:'vid',text:'Exploiting Microsoft IIS WebDAV + quiz'},
+        {id:'t11f',type:'lab',text:'Windows: IIS Server DAVTest'},
+      ]},
+      { id:'d12', label:'VEN 17 AVR', title:'Host Attacks — WebDAV MSF + SMB PsExec', hours:'3h', we:false, tasks:[
+        {id:'t12a',type:'vid',text:'Exploiting WebDAV With Metasploit + quiz'},
+        {id:'t12b',type:'lab',text:'Windows: IIS Server: WebDav Metasploit'},
+        {id:'t12c',type:'vid',text:'Exploiting SMB With PsExec + quiz'},
+        {id:'t12d',type:'lab',text:'Windows: SMB Server PSexec'},
+        {id:'t12e',type:'vid',text:'Exploiting Windows MS17-010 SMB EternalBlue + quiz'},
+      ]},
+      { id:'d13', label:'SAM 18 AVR', title:'Host Attacks — RDP + BlueKeep + WinRM + Privesc', hours:'5h', we:true, tasks:[
+        {id:'t13a',type:'vid',text:'Exploiting RDP + quiz'},
+        {id:'t13b',type:'lab',text:'Windows: Insecure RDP Service'},
+        {id:'t13c',type:'vid',text:'Exploiting Windows CVE-2019-0708 BlueKeep + quiz'},
+        {id:'t13d',type:'vid',text:'Exploiting WinRM + quiz'},
+        {id:'t13e',type:'lab',text:'WinRM: Exploitation with Metasploit'},
+        {id:'t13f',type:'vid',text:'Windows Kernel Exploits + quiz'},
+        {id:'t13g',type:'vid',text:'Bypassing UAC With UACMe + quiz'},
+        {id:'t13h',type:'lab',text:'UAC Bypass: UACMe'},
+        {id:'t13i',type:'vid',text:'Access Token Impersonation + quiz'},
+        {id:'t13j',type:'lab',text:'Privilege Escalation: Impersonate'},
+      ]},
+      { id:'d14', label:'DIM 19 AVR', title:'Host Attacks — Mimikatz + Credential Dumping', hours:'4h', we:true, tasks:[
+        {id:'t14a',type:'vid',text:'Alternate Data Streams + quiz'},
+        {id:'t14b',type:'vid',text:'Windows Password Hashes + quiz'},
+        {id:'t14c',type:'vid',text:'Searching For Passwords In Config Files + quiz'},
+        {id:'t14d',type:'lab',text:'Unattended Installation'},
+        {id:'t14e',type:'vid',text:'Dumping Hashes With Mimikatz + quiz'},
+        {id:'t14f',type:'lab',text:'Windows: Meterpreter: Kiwi Extension'},
+        {id:'t14g',type:'vid',text:'Pass-The-Hash Attacks + quiz'},
+        {id:'t14h',type:'ctf',text:'System-Host Based Attacks CTF 1 (Windows)'},
+      ]},
+    ]
+  },
+  { id:'w3', badge:'SEC 4', badgeClass:'b-s4', title:'Sem 3 — Linux Attacks + Network Attacks', dates:'20–26 Avr',
+    days:[
+      { id:'d15', label:'LUN 20 AVR', title:'Host Attacks Linux — Shellshock + FTP', hours:'2h', we:false, tasks:[
+        {id:'t15a',type:'vid',text:'Frequently Exploited Linux Services + quiz'},
+        {id:'t15b',type:'vid',text:'Exploiting Bash Shellshock CVE-2014-6271 + quiz'},
+        {id:'t15c',type:'lab',text:'Shellshock'},
+        {id:'t15d',type:'vid',text:'Exploiting FTP + quiz'},
+        {id:'t15e',type:'lab',text:'ProFTP Recon: Basics'},
+      ]},
+      { id:'d16', label:'MAR 21 AVR', title:'Host Attacks Linux — SSH + SAMBA', hours:'2h', we:false, tasks:[
+        {id:'t16a',type:'vid',text:'Exploiting SSH + quiz'},
+        {id:'t16b',type:'lab',text:'SSH Login'},
+        {id:'t16c',type:'vid',text:'Exploiting SAMBA + quiz'},
+        {id:'t16d',type:'lab',text:'Samba Recon: Dictionary Attack'},
+      ]},
+      { id:'d17', label:'MER 22 AVR', title:'Host Attacks Linux — Privilege Escalation', hours:'2h', we:false, tasks:[
+        {id:'t17a',type:'vid',text:'Linux Kernel Exploits + quiz'},
+        {id:'t17b',type:'vid',text:'Exploiting Misconfigured Cron Jobs + quiz'},
+        {id:'t17c',type:'lab',text:'Cron Jobs Gone Wild II'},
+        {id:'t17d',type:'vid',text:'Exploiting SUID Binaries + quiz'},
+        {id:'t17e',type:'lab',text:'Exploiting Setuid Programs'},
+      ]},
+      { id:'d18', label:'JEU 23 AVR', title:'Host Attacks Linux — Cred Dumping + CTF', hours:'2h', we:false, tasks:[
+        {id:'t18a',type:'vid',text:'Dumping Linux Password Hashes + quiz'},
+        {id:'t18b',type:'lab',text:'Password Cracker: Linux'},
+        {id:'t18c',type:'ctf',text:'System-Host Based Attacks CTF 2 (Linux)'},
+      ]},
+      { id:'d19', label:'VEN 24 AVR', title:'Network Attacks — Networking + IDS Evasion', hours:'3h', we:false, tasks:[
+        {id:'t19a',type:'vid',text:'Course Introduction — Network-Based Attacks'},
+        {id:'t19b',type:'vid',text:'Networking Fundamentals + quiz'},
+        {id:'t19c',type:'vid',text:'Firewall Detection & IDS Evasion + quiz'},
+        {id:'t19d',type:'vid',text:'Network Enumeration + quiz'},
+      ]},
+      { id:'d20', label:'SAM 25 AVR', title:'Network Attacks — SMB/NetBIOS + SNMP + SMB Relay', hours:'5h', we:true, tasks:[
+        {id:'t20a',type:'vid',text:'SMB & NetBIOS Enumeration + quiz'},
+        {id:'t20b',type:'lab',text:'NetBIOS Hacking'},
+        {id:'t20c',type:'vid',text:'SNMP Enumeration + quiz'},
+        {id:'t20d',type:'lab',text:'SNMP Analysis'},
+        {id:'t20e',type:'vid',text:'SMB Relay Attack + quiz'},
+        {id:'t20f',type:'lab',text:'DNS & SMB Relay Attack'},
+        {id:'t20g',type:'ctf',text:'Network-Based Attacks CTF 1'},
+      ]},
+      { id:'d21', label:'DIM 26 AVR', title:'Début MSF — Overview + Fundamentals', hours:'4h', we:true, tasks:[
+        {id:'t21a',type:'vid',text:'Course Introduction — Metasploit Framework'},
+        {id:'t21b',type:'vid',text:'Introduction to the Metasploit Framework + quiz'},
+        {id:'t21c',type:'vid',text:'Metasploit Framework Architecture + quiz'},
+        {id:'t21d',type:'vid',text:'Penetration Testing With The Metasploit Framework + quiz'},
+        {id:'t21e',type:'vid',text:'Installing & Configuring The Metasploit Framework + quiz'},
+        {id:'t21f',type:'vid',text:'MSFconsole Fundamentals + quiz'},
+        {id:'t21g',type:'vid',text:'Creating & Managing Workspaces + quiz'},
+      ]},
+    ]
+  },
+  { id:'w4', badge:'MSF', badgeClass:'b-s4', title:'Sem 4 — Metasploit Framework (coeur exam)', dates:'27 Avr–3 Mai',
+    days:[
+      { id:'d22', label:'LUN 27 AVR', title:'MSF — Nmap + Enum FTP/SMB', hours:'2h', we:false, tasks:[
+        {id:'t22a',type:'vid',text:'Port Scanning & Enumeration With Nmap + quiz'},
+        {id:'t22b',type:'vid',text:'Importing Nmap Scan Results Into MSF + quiz'},
+        {id:'t22c',type:'lab',text:'Importing Nmap Scan Results Into MSF'},
+        {id:'t22d',type:'vid',text:'Port Scanning With Auxiliary Modules + quiz'},
+        {id:'t22e',type:'lab',text:'T1046: Network Service Scanning'},
+        {id:'t22f',type:'vid',text:'FTP Enumeration + quiz'},
+        {id:'t22g',type:'lab',text:'FTP Enumeration'},
+      ]},
+      { id:'d23', label:'MAR 28 AVR', title:'MSF — SMB + Web Server + MySQL', hours:'2h', we:false, tasks:[
+        {id:'t23a',type:'vid',text:'SMB Enumeration + quiz'},
+        {id:'t23b',type:'vid',text:'Web Server Enumeration + quiz'},
+        {id:'t23c',type:'lab',text:'Apache Enumeration'},
+        {id:'t23d',type:'vid',text:'MySQL Enumeration + quiz'},
+        {id:'t23e',type:'lab',text:'MySQL Enumeration'},
+      ]},
+      { id:'d24', label:'MER 29 AVR', title:'MSF — SSH + SMTP + Vuln Scanning', hours:'2h', we:false, tasks:[
+        {id:'t24a',type:'vid',text:'SSH Enumeration + quiz'},
+        {id:'t24b',type:'vid',text:'SMTP Enumeration + quiz'},
+        {id:'t24c',type:'lab',text:'Postfix Recon: Basics'},
+        {id:'t24d',type:'vid',text:'Vulnerability Scanning With MSF + quiz'},
+        {id:'t24e',type:'vid',text:'Vulnerability Scanning With Nessus + quiz'},
+        {id:'t24f',type:'vid',text:'Web App Vulnerability Scanning WMAP + quiz'},
+      ]},
+      { id:'d25', label:'JEU 30 AVR', title:'MSF — Payloads Msfvenom + Encoding', hours:'2h', we:false, tasks:[
+        {id:'t25a',type:'vid',text:'Generating Payloads With Msfvenom + quiz'},
+        {id:'t25b',type:'vid',text:'Encoding Payloads With Msfvenom + quiz'},
+        {id:'t25c',type:'vid',text:'Injecting Payloads Into Windows Executables + quiz'},
+        {id:'t25d',type:'vid',text:'Automating Metasploit With Resource Scripts + quiz'},
+      ]},
+      { id:'d26', label:'VEN 01 MAI', title:'MSF — Windows Exploitation (HTTP + EternalBlue)', hours:'3h', we:false, tasks:[
+        {id:'t26a',type:'vid',text:'Exploiting A Vulnerable HTTP File Server + quiz'},
+        {id:'t26b',type:'lab',text:'Windows: HTTP File Server'},
+        {id:'t26c',type:'vid',text:'Exploiting Windows MS17-010 SMB Vulnerability + quiz'},
+        {id:'t26d',type:'vid',text:'Exploiting WinRM + quiz'},
+        {id:'t26e',type:'vid',text:'Exploiting Apache Tomcat Web Server + quiz'},
+        {id:'t26f',type:'lab',text:'Windows: Java Web Server'},
+      ]},
+      { id:'d27', label:'SAM 02 MAI', title:'MSF — Linux Exploitation (FTP/Samba/SSH/SMTP)', hours:'5h', we:true, tasks:[
+        {id:'t27a',type:'ctf',text:'MSF CTF 1 (Windows)'},
+        {id:'t27b',type:'vid',text:'Exploiting A Vulnerable FTP Server + quiz'},
+        {id:'t27c',type:'lab',text:'Vulnerable FTP Server'},
+        {id:'t27d',type:'vid',text:'Exploiting Samba + quiz'},
+        {id:'t27e',type:'lab',text:'Vulnerable File Sharing Service'},
+        {id:'t27f',type:'vid',text:'Exploiting A Vulnerable SSH Server + quiz'},
+        {id:'t27g',type:'lab',text:'Vulnerable SSH server'},
+        {id:'t27h',type:'vid',text:'Exploiting A Vulnerable SMTP Server + quiz'},
+        {id:'t27i',type:'lab',text:'Vulnerable SMTP Server'},
+      ]},
+      { id:'d28', label:'DIM 03 MAI', title:'MSF — Post-Exploitation + Meterpreter', hours:'4h', we:true, tasks:[
+        {id:'t28a',type:'ctf',text:'MSF CTF 2 (Linux)'},
+        {id:'t28b',type:'vid',text:'Meterpreter Fundamentals + quiz'},
+        {id:'t28c',type:'lab',text:'Meterpreter Basics'},
+        {id:'t28d',type:'vid',text:'Upgrading Command Shells To Meterpreter + quiz'},
+        {id:'t28e',type:'lab',text:'Upgrading Command Shells To Meterpreter Shells'},
+      ]},
+    ]
+  },
+  { id:'w5', badge:'MSF', badgeClass:'b-s4', title:'Sem 5 — MSF Post-Exploit + Armitage + Exploitation', dates:'4–10 Mai',
+    days:[
+      { id:'d29', label:'LUN 04 MAI', title:'MSF Post-Exploit — Windows Modules + UAC', hours:'2h', we:false, tasks:[
+        {id:'t29a',type:'vid',text:'Windows Post Exploitation Modules + quiz'},
+        {id:'t29b',type:'lab',text:'Windows Post Exploitation Modules'},
+        {id:'t29c',type:'vid',text:'Windows Privilege Escalation: Bypassing UAC + quiz'},
+        {id:'t29d',type:'lab',text:'UAC Bypass: Memory Injection (Metasploit)'},
+      ]},
+      { id:'d30', label:'MAR 05 MAI', title:'MSF Post-Exploit — Token + Mimikatz + PtH', hours:'2h', we:false, tasks:[
+        {id:'t30a',type:'vid',text:'Windows Privilege Escalation: Token Impersonation + quiz'},
+        {id:'t30b',type:'vid',text:'Dumping Hashes With Mimikatz + quiz'},
+        {id:'t30c',type:'vid',text:'Pass-the-Hash With PSExec + quiz'},
+        {id:'t30d',type:'lab',text:'Exploiting SMB With PsExec'},
+        {id:'t30e',type:'vid',text:'Establishing Persistence On Windows + quiz'},
+      ]},
+      { id:'d31', label:'MER 06 MAI', title:'MSF Post-Exploit — RDP + Keylog + Pivoting', hours:'2h', we:false, tasks:[
+        {id:'t31a',type:'vid',text:'Enabling RDP + quiz'},
+        {id:'t31b',type:'lab',text:'Windows: Enabling Remote Desktop'},
+        {id:'t31c',type:'vid',text:'Windows Keylogging + quiz'},
+        {id:'t31d',type:'lab',text:'Windows: File and Keylogging'},
+        {id:'t31e',type:'vid',text:'Clearing Windows Event Logs + quiz'},
+        {id:'t31f',type:'vid',text:'Pivoting + quiz'},
+        {id:'t31g',type:'lab',text:'Pivoting'},
+      ]},
+      { id:'d32', label:'JEU 07 MAI', title:'MSF Post-Exploit — Linux Modules + Persistence', hours:'2h', we:false, tasks:[
+        {id:'t32a',type:'vid',text:'Linux Post Exploitation Modules + quiz'},
+        {id:'t32b',type:'lab',text:'Post Exploitation Lab I'},
+        {id:'t32c',type:'vid',text:'Linux Privilege Escalation: Vulnerable Program + quiz'},
+        {id:'t32d',type:'vid',text:'Dumping Hashes With Hashdump + quiz'},
+        {id:'t32e',type:'vid',text:'Establishing Persistence On Linux + quiz'},
+        {id:'t32f',type:'lab',text:'Establishing Persistence On Linux'},
+      ]},
+      { id:'d33', label:'VEN 08 MAI', title:'MSF Armitage + Début Exploitation', hours:'3h', we:false, tasks:[
+        {id:'t33a',type:'vid',text:'Port Scanning & Enumeration With Armitage + quiz'},
+        {id:'t33b',type:'lab',text:'Port Scanning and Enumeration with Armitage'},
+        {id:'t33c',type:'vid',text:'Exploitation & Post Exploitation With Armitage + quiz'},
+        {id:'t33d',type:'lab',text:'Exploitation and Post Exploitation with Armitage'},
+        {id:'t33e',type:'vid',text:'Course Introduction Exploitation + Introduction + quiz'},
+      ]},
+      { id:'d34', label:'SAM 09 MAI', title:'Exploitation — Vuln Scanning + SearchSploit + Fixing', hours:'5h', we:true, tasks:[
+        {id:'t34a',type:'vid',text:'Banner Grabbing + quiz'},
+        {id:'t34b',type:'lab',text:'Banner Grabbing'},
+        {id:'t34c',type:'vid',text:'Vulnerability Scanning With Nmap Scripts + quiz'},
+        {id:'t34d',type:'lab',text:'Vulnerability Scanning with Nmap Scripts'},
+        {id:'t34e',type:'vid',text:'Vulnerability Scanning With Metasploit + quiz'},
+        {id:'t34f',type:'vid',text:'Searching For Publicly Available Exploits + quiz'},
+        {id:'t34g',type:'vid',text:'Searching For Exploits With SearchSploit + quiz'},
+        {id:'t34h',type:'vid',text:'Fixing Exploits + quiz'},
+        {id:'t34i',type:'lab',text:'Fixing Exploits'},
+        {id:'t34j',type:'vid',text:'Cross-Compiling Exploits + quiz'},
+      ]},
+      { id:'d35', label:'DIM 10 MAI', title:'Exploitation — Netcat + Bind & Reverse Shells', hours:'4h', we:true, tasks:[
+        {id:'t35a',type:'vid',text:'Netcat Fundamentals + quiz'},
+        {id:'t35b',type:'lab',text:'Netcat Fundamentals'},
+        {id:'t35c',type:'vid',text:'Bind Shells + quiz'},
+        {id:'t35d',type:'lab',text:'Bind Shells'},
+        {id:'t35e',type:'vid',text:'Reverse Shells + quiz'},
+        {id:'t35f',type:'lab',text:'Reverse Shells'},
+        {id:'t35g',type:'vid',text:'Reverse Shell Cheatsheet + quiz'},
+      ]},
+    ]
+  },
+  { id:'w6', badge:'SEC 4', badgeClass:'b-s4', title:'Sem 6 — Exploitation fin + Post-Exploitation', dates:'11–17 Mai',
+    days:[
+      { id:'d36', label:'LUN 11 MAI', title:'Exploitation — MSF + PowerShell-Empire + AV Evasion', hours:'2h', we:false, tasks:[
+        {id:'t36a',type:'vid',text:'The Metasploit Framework MSF + quiz'},
+        {id:'t36b',type:'lab',text:'The Metasploit Framework MSF'},
+        {id:'t36c',type:'vid',text:'PowerShell-Empire + quiz'},
+        {id:'t36d',type:'vid',text:'AV Evasion With Shellter + quiz'},
+        {id:'t36e',type:'vid',text:'Obfuscating PowerShell Code + quiz'},
+      ]},
+      { id:'d37', label:'MAR 12 MAI', title:'Exploitation — Windows Black Box + CTF', hours:'2h', we:false, tasks:[
+        {id:'t37a',type:'ctf',text:'Exploitation CTF 1 (Linux)'},
+        {id:'t37b',type:'vid',text:'Windows Black Box Penetration Test + quiz'},
+        {id:'t37c',type:'vid',text:'Port Scanning & Enumeration Windows + quiz'},
+        {id:'t37d',type:'lab',text:'Port Scanning & Enumeration Windows'},
+      ]},
+      { id:'d38', label:'MER 13 MAI', title:'Exploitation — IIS FTP + OpenSSH + SMB + MySQL', hours:'2h', we:false, tasks:[
+        {id:'t38a',type:'vid',text:'Targeting Microsoft IIS FTP + quiz'},
+        {id:'t38b',type:'lab',text:'Targeting Microsoft IIS FTP'},
+        {id:'t38c',type:'vid',text:'Targeting OpenSSH + quiz'},
+        {id:'t38d',type:'vid',text:'Targeting SMB + quiz'},
+        {id:'t38e',type:'lab',text:'Targeting SMB'},
+        {id:'t38f',type:'vid',text:'Targeting MySQL Database Server + quiz'},
+        {id:'t38g',type:'lab',text:'Targeting MySQL Database Server'},
+      ]},
+      { id:'d39', label:'JEU 14 MAI', title:'Exploitation CTF 2 & 3 + Début Post-Exploitation', hours:'2h', we:false, tasks:[
+        {id:'t39a',type:'ctf',text:'Exploitation CTF 2 (Windows)'},
+        {id:'t39b',type:'ctf',text:'Exploitation CTF 3'},
+        {id:'t39c',type:'vid',text:'Course Introduction Post-Exploitation'},
+        {id:'t39d',type:'vid',text:'Introduction To Post-Exploitation + quiz'},
+        {id:'t39e',type:'vid',text:'Post-Exploitation Methodology + quiz'},
+      ]},
+      { id:'d40', label:'VEN 15 MAI', title:'Post-Exploitation — Enumération Windows', hours:'3h', we:false, tasks:[
+        {id:'t40a',type:'vid',text:'Enumerating System Information Windows + quiz'},
+        {id:'t40b',type:'lab',text:'Enumerating System Information Windows'},
+        {id:'t40c',type:'vid',text:'Enumerating Users & Groups Windows + quiz'},
+        {id:'t40d',type:'lab',text:'Enumerating Users & Groups Windows'},
+        {id:'t40e',type:'vid',text:'Enumerating Network Information Windows + quiz'},
+        {id:'t40f',type:'vid',text:'Enumerating Processes & Services + quiz'},
+        {id:'t40g',type:'vid',text:'Automating Windows Local Enumeration + quiz'},
+      ]},
+      { id:'d41', label:'SAM 16 MAI', title:'Post-Exploitation — Linux Enum + Transfert Fichiers', hours:'5h', we:true, tasks:[
+        {id:'t41a',type:'vid',text:'Enumerating System Information Linux + quiz'},
+        {id:'t41b',type:'lab',text:'Enumerating System Information Linux'},
+        {id:'t41c',type:'vid',text:'Enumerating Users & Groups Linux + quiz'},
+        {id:'t41d',type:'vid',text:'Enumerating Network Information Linux + quiz'},
+        {id:'t41e',type:'vid',text:'Enumerating Processes & Cron Jobs + quiz'},
+        {id:'t41f',type:'vid',text:'Automating Linux Local Enumeration + quiz'},
+        {id:'t41g',type:'vid',text:'Setting Up A Web Server With Python + quiz'},
+        {id:'t41h',type:'lab',text:'Setting Up A Web Server With Python'},
+        {id:'t41i',type:'vid',text:'Transferring Files To Windows Targets + quiz'},
+        {id:'t41j',type:'vid',text:'Transferring Files To Linux Targets + quiz'},
+        {id:'t41k',type:'vid',text:'Upgrading Non-Interactive Shells + quiz'},
+        {id:'t41l',type:'lab',text:'Upgrading Non-Interactive Shells'},
+      ]},
+      { id:'d42', label:'DIM 17 MAI', title:'Post-Exploitation — Privesc + Persistence', hours:'4h', we:true, tasks:[
+        {id:'t42a',type:'vid',text:'Identifying Windows Privilege Escalation + quiz'},
+        {id:'t42b',type:'lab',text:'Windows: PrivescCheck'},
+        {id:'t42c',type:'vid',text:'Linux Privilege Escalation Weak Permissions + quiz'},
+        {id:'t42d',type:'lab',text:'Permissions Matter!'},
+        {id:'t42e',type:'vid',text:'Linux Privilege Escalation SUDO Privileges + quiz'},
+        {id:'t42f',type:'lab',text:'Editing Gone Wrong'},
+        {id:'t42g',type:'vid',text:'Persistence Via Services + quiz'},
+        {id:'t42h',type:'vid',text:'Persistence Via SSH Keys + quiz'},
+        {id:'t42i',type:'vid',text:'Persistence Via Cron Jobs + quiz'},
+      ]},
+    ]
+  },
+  { id:'w7', badge:'S5+S6', badgeClass:'b-s5', title:'Sem 7 — Web App + Offensive AI + Exam', dates:'18–22 Mai',
+    days:[
+      { id:'d43', label:'LUN 18 MAI', title:'Post-Exploit fin — Hashes + Pivoting + Social Eng.', hours:'2h', we:false, tasks:[
+        {id:'t43a',type:'vid',text:'Dumping & Cracking NTLM Hashes + quiz'},
+        {id:'t43b',type:'lab',text:'Windows: NTLM Hash Cracking'},
+        {id:'t43c',type:'vid',text:'Dumping & Cracking Linux Password Hashes + quiz'},
+        {id:'t43d',type:'vid',text:'Pivoting + quiz'},
+        {id:'t43e',type:'ctf',text:'Post-Exploitation CTF 1'},
+        {id:'t43f',type:'vid',text:'Social Engineering — Introduction (survol)'},
+      ]},
+      { id:'d44', label:'MAR 19 MAI', title:'Sec 5 Web App — Intro + Architecture + HTTP', hours:'2h', we:false, tasks:[
+        {id:'t44a',type:'vid',text:'Course Introduction — Web App Pentesting'},
+        {id:'t44b',type:'vid',text:'Introduction to Web Application Security + quiz'},
+        {id:'t44c',type:'vid',text:'Web Application Security Testing + quiz'},
+        {id:'t44d',type:'vid',text:'Common Web Application Threats & Risks + quiz'},
+        {id:'t44e',type:'vid',text:'Web Application Architecture + quiz'},
+        {id:'t44f',type:'vid',text:'Introduction to HTTP + HTTP Requests + quiz'},
+      ]},
+      { id:'d45', label:'MER 20 MAI', title:'Web App — HTTP Labs + Nikto + Gobuster + WordPress', hours:'3h', we:false, tasks:[
+        {id:'t45a',type:'vid',text:'HTTP Responses + HTTPS + quiz'},
+        {id:'t45b',type:'lab',text:'HTTP Method Enumeration'},
+        {id:'t45c',type:'vid',text:'Web Server Scanning with Nikto + quiz'},
+        {id:'t45d',type:'lab',text:'Scanning Web Application with Nikto'},
+        {id:'t45e',type:'vid',text:'File & Directory Brute-Force + quiz'},
+        {id:'t45f',type:'lab',text:'Directory Enumeration with Gobuster'},
+        {id:'t45g',type:'vid',text:'WordPress Security Testing + Exploiting WordPress + quiz'},
+        {id:'t45h',type:'ctf',text:'Web Application Penetration Testing CTF 1'},
+      ]},
+      { id:'d46', label:'JEU 21 MAI', title:'Sec 6 Offensive AI + Révision générale', hours:'3h', we:false, tasks:[
+        {id:'t46a',type:'vid',text:'Offensive AI: Overview + Understanding AI + Role in Cybersecurity'},
+        {id:'t46b',type:'vid',text:'AI/ML/LLMs + Generative AI + Prompt Engineering'},
+        {id:'t46c',type:'rev',text:'Revoir Metasploit, Meterpreter, Privesc Windows/Linux'},
+        {id:'t46d',type:'rev',text:'Revoir les commandes Nmap essentielles'},
+        {id:'t46e',type:'rev',text:'Revoir workflow pentest eJPT (Recon → Exploit → Post-Exploit)'},
+      ]},
+      { id:'d47', label:'VEN 22 MAI', title:'REVISION FINALE + PRACTICE CTF + EXAM', hours:'4h', we:false, tasks:[
+        {id:'t47a',type:'rev',text:'Checklist outils: Nmap, Nessus, Nikto, Gobuster, Metasploit'},
+        {id:'t47b',type:'rev',text:'Checklist exploits: EternalBlue, SMB, WebDAV, Shellshock'},
+        {id:'t47c',type:'ctf',text:'Practice CTF final sur la plateforme INE'},
+        {id:'t47d',type:'rev',text:"Lancer l'examen eJPT v2 — 48h disponibles"},
+      ]},
+    ]
+  },
+];
+
+function S(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'{}');localStorage.setItem(k,JSON.stringify(v));}catch(e){return{};}}
+
+function countWeek(w,st){let t=0,d=0;w.days.forEach(day=>day.tasks.forEach(task=>{t++;if(st[task.id])d++;}));return{total:t,done:d};}
+
+function updateDaysLeft(){
+  const now=new Date(), target=new Date('2026-05-22');
+  const diff=Math.ceil((target-now)/(1000*60*60*24));
+  const el=document.getElementById('days-left');
+  if(el) el.textContent=Math.max(0,diff);
+}
+
+function render(){
+  const st=S('ejpt3');
+  let gT=0,gD=0;
+  DATA.forEach(w=>{const c=countWeek(w,st);gT+=c.total;gD+=c.done;});
+  const pct=gT>0?Math.round(gD/gT*100):0;
+  document.getElementById('gfill').style.width=pct+'%';
+  document.getElementById('glabel').textContent=gD+' / '+gT;
+  document.getElementById('glabel2').textContent=pct+'%';
+
+  const main=document.getElementById('main');
+  const openW={}, openD={};
+  main.querySelectorAll('.week-card.open').forEach(el=>openW[el.dataset.wid]=true);
+  main.querySelectorAll('.day-item.open').forEach(el=>openD[el.dataset.did]=true);
+
+  const active=[], done=[];
+  DATA.forEach(w=>{
+    const {total,done:d}=countWeek(w,st);
+    (d===total?done:active).push({w,total,done:d});
+  });
+
+  const renderWeek=({w,total,done:wd})=>{
+    const isComp=wd===total;
+    const isOpen=openW[w.id]||(!isComp&&active.length>0&&active[0].w.id===w.id&&Object.keys(openW).length===0);
+    const pct=total>0?Math.round(wd/total*100):0;
+    const days=w.days.map(day=>{
+      const dayDone=day.tasks.every(t=>st[t.id]);
+      const cnt=day.tasks.filter(t=>st[t.id]).length;
+      const tasks=day.tasks.map(t=>`
+        <div class="task-row" onclick="toggleTask('${t.id}')">
+          <div class="task-cb${st[t.id]?' checked':''}"></div>
+          <div class="task-body">
+            <span class="task-tag tag-${t.type}">${t.type}</span>
+            <span class="task-text">${t.text}</span>
+          </div>
+        </div>`).join('');
+      return `<div class="day-item${dayDone?' day-done':''}${openD[day.id]?' open':''}" data-did="${day.id}">
+        <div class="day-header" onclick="toggleDay('${day.id}')">
+          <div class="day-check${dayDone?' checked':''}" onclick="toggleDayAll('${day.id}',event)"></div>
+          <div class="day-info">
+            <div class="day-label">${day.label}</div>
+            <div class="day-title">${day.title}</div>
+          </div>
+          <div class="day-meta">
+            <div class="day-hours">${cnt}/${day.tasks.length} · ${day.hours}</div>
+            ${day.we?'<div class="we-tag">WE</div>':''}
+          </div>
+        </div>
+        <div class="day-tasks">${tasks}</div>
+      </div>`;
+    }).join('');
+    return `<div class="week-card${isComp?' completed':''}${isOpen?' open':''}" data-wid="${w.id}">
+      <div class="week-header" onclick="toggleWeek('${w.id}')">
+        <div class="week-left">
+          <span class="week-badge ${w.badgeClass}">${w.badge}</span>
+          <span class="week-title">${w.title}</span>
+        </div>
+        <div class="week-right">
+          <span class="week-count">${wd}/${total}</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="week-bar"><div class="week-bar-fill" style="width:${pct}%"></div></div>
+      <div class="week-days">${days}</div>
+    </div>`;
+  };
+
+  let html=active.map(renderWeek).join('');
+  if(done.length>0){
+    html+=`<div class="done-section"><div class="done-label">// semaines terminées</div>${done.map(renderWeek).join('')}</div>`;
+  }
+  main.innerHTML=html;
+}
+
+function toggleTask(tid){const st=S('ejpt3');st[tid]=!st[tid];S('ejpt3',st);render();}
+function toggleDay(did){const el=document.querySelector(`[data-did="${did}"]`);if(el)el.classList.toggle('open');}
+function toggleDayAll(did,e){
+  e.stopPropagation();
+  const st=S('ejpt3');
+  let day;
+  for(const w of DATA){day=w.days.find(d=>d.id===did);if(day)break;}
+  if(!day)return;
+  const all=day.tasks.every(t=>st[t.id]);
+  day.tasks.forEach(t=>{st[t.id]=!all;});
+  S('ejpt3',st);render();
+}
+function toggleWeek(wid){const el=document.querySelector(`[data-wid="${wid}"]`);if(el)el.classList.toggle('open');}
+function resetAll(){if(confirm('Reset la progression ?')){S('ejpt3',{});render();}}
+
+updateDaysLeft();
+render();
+</script>
+</body>
+</html>
